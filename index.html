@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HemalathaGPT</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Arial, sans-serif; background: #f2f4f8; margin: 0; display: flex; justify-content: center; }
+  .app { width: 100%; max-width: 600px; height: 100vh; display: flex; flex-direction: column; background: #fff; }
+  header { padding: 16px; background: #4f46e5; color: #fff; }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 4px 0 0; font-size: 13px; opacity: .85; }
+  #chat { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 80%; padding: 10px 14px; border-radius: 14px; font-size: 15px; line-height: 1.4; }
+  .user { align-self: flex-end; background: #4f46e5; color: #fff; }
+  .bot { align-self: flex-start; background: #e8eaf0; color: #222; }
+  form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid #ddd; }
+  input { flex: 1; padding: 12px; border: 1px solid #ccc; border-radius: 10px; font-size: 15px; }
+  button { padding: 12px 20px; border: none; border-radius: 10px; background: #4f46e5; color: #fff; font-size: 15px; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: not-allowed; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>🤖 HemalathaGPT</h1>
+    <p>Hemalatha's personal language model, trained from scratch</p>
+  </header>
+  <div id="chat">
+    <div class="msg bot">Hello! Ask me something about Hemalatha.</div>
+  </div>
+  <form id="form">
+    <input id="q" type="text" placeholder="Ask me something..." autocomplete="off" required>
+    <button id="send" type="submit">Send</button>
+  </form>
+</div>
+
+<script>
+  const chat = document.getElementById("chat");
+  const form = document.getElementById("form");
+  const input = document.getElementById("q");
+  const sendBtn = document.getElementById("send");
+
+  function addMsg(text, who) {
+    const div = document.createElement("div");
+    div.className = "msg " + who;
+    div.textContent = text;
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const question = input.value.trim();
+    if (!question) return;
+    addMsg(question, "user");
+    input.value = "";
+    sendBtn.disabled = true;
+    try {
+      const res = await fetch("/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question })
+      });
+      const data = await res.json();
+      addMsg(data.answer, "bot");
+    } catch (err) {
+      addMsg("Error: server-a connect panna mudiyala.", "bot");
+    }
+    sendBtn.disabled = false;
+    input.focus();
+  });
+</script>
+</body>
+</html>
